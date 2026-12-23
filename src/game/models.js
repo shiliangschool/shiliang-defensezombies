@@ -509,17 +509,91 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
     }
     turretYaw.add(recoilGroup);
   } else if (unitTypeId === 'm82_sniper') {
-    // Lv.1 Barrett Nest -> Lv.2 Camo Canopy + Spotter + Laser -> Lv.3 Elevated Concrete 20mm Anti-Materiel Tower!
+    // Lv.1 Barrett Nest -> Lv.2 Camo Sandbags + Spotter -> Lv.3 Detailed Elevated 20mm Anti-Materiel Sniper Watchtower & Camo Canopy!
     if (level >= 3) {
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.85, 1.58), mats.concrete);
-      tower.position.y = 0.45;
-      tower.castShadow = true;
-      tower.receiveShadow = true;
-      root.add(tower);
+      // Sandbag skirt around tower base + stepped concrete foundation with 4 angled steel corner buttresses
+      addSandbagArc(root, mats.sandbag, 1.12, 7, 1);
 
-      const parapet = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.42, 0.24), mats.heavyArmor);
-      parapet.position.set(0, 1.05, -0.7);
-      root.add(parapet);
+      const foundation = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.24, 1.68), mats.parkerizedSteel);
+      foundation.position.y = 0.12;
+      foundation.castShadow = true;
+      root.add(foundation);
+
+      const towerCore = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.72, 1.48), mats.concrete);
+      towerCore.position.y = 0.56;
+      towerCore.castShadow = true;
+      towerCore.receiveShadow = true;
+      root.add(towerCore);
+
+      // 4 angled steel I-beam corner struts + recessed armor panels
+      for (const sx of [-0.74, 0.74]) {
+        for (const sz of [-0.74, 0.74]) {
+          const strut = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.88, 0.14), mats.parkerizedSteel);
+          strut.position.set(sx, 0.52, sz);
+          root.add(strut);
+        }
+      }
+
+      // Rear steel climbing ladder with rungs
+      for (const lx of [-0.18, 0.18]) {
+        const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.92, 6), mats.gunMetal);
+        rail.position.set(lx, 0.48, 0.78);
+        root.add(rail);
+      }
+      for (let r = 0; r < 4; r++) {
+        const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.36, 6), mats.gunMetal);
+        rung.rotation.z = Math.PI / 2;
+        rung.position.set(0, 0.2 + r * 0.22, 0.78);
+        root.add(rung);
+      }
+
+      // Upper steel platform deck + angled ballistic steel gun-shield parapet with firing embrasure!
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.1, 1.72), mats.parkerizedSteel);
+      deck.position.y = 0.94;
+      root.add(deck);
+
+      // Left & right armored parapet wings framing central sniper embrasure
+      for (const px of [-0.56, 0.56]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.46, 0.12), mats.eliteArmor);
+        wing.position.set(px, 1.2, -0.78);
+        wing.castShadow = true;
+        root.add(wing);
+      }
+      const lowSill = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.14), mats.heavyArmor);
+      lowSill.position.set(0, 1.09, -0.78);
+      root.add(lowSill);
+
+      // Side ballistic shield plates + ammo box on platform
+      for (const sx of [-0.82, 0.82]) {
+        const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.4, 1.48), mats.heavyArmor);
+        sideWall.position.set(sx, 1.18, -0.02);
+        root.add(sideWall);
+      }
+
+      // Tactical camo canopy frame (4 corner steel posts + angled sloped camo sunshade awning + anemometer wind mast!)
+      for (const cx of [-0.78, 0.78]) {
+        for (const cz of [-0.74, 0.74]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 1.28, 6), mats.parkerizedSteel);
+          post.position.set(cx, 1.62, cz);
+          root.add(post);
+        }
+      }
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.06, 1.78), mats.natoOlive);
+      canopy.position.set(0, 2.26, 0.02);
+      canopy.rotation.x = 0.06;
+      canopy.castShadow = true;
+      root.add(canopy);
+      const canopyTrim = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.07, 0.14), mats.goldAccent);
+      canopyTrim.position.set(0, 2.21, -0.84);
+      root.add(canopyTrim);
+
+      // Tactical wind/ballistic weather mast & comms whip on canopy corner
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.75, 6), mats.gunMetal);
+      mast.position.set(-0.76, 2.6, 0.68);
+      root.add(mast);
+      const sensorHead = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), mats.opticGlass);
+      sensorHead.position.set(-0.76, 2.98, 0.68);
+      root.add(sensorHead);
     } else {
       const matBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 1.55), mats.desertTan);
       matBase.position.y = 0.04;
@@ -527,49 +601,72 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
       addSandbagArc(root, mats.sandbag, 0.74, 5, level >= 2 ? 2 : 1);
     }
 
-    // Spotter with rangefinder optics at Lv.2+
+    // Spotter with tripod-mounted laser rangefinder & ballistic computer at Lv.2+
     if (level >= 2) {
+      const spotterY = level >= 3 ? 0.99 : 0.08;
       const spotter = buildModernSoldier(mats, 'kneeling', level >= 3);
-      spotter.position.set(-0.48, level >= 3 ? 0.88 : 0.08, 0.16);
+      spotter.position.set(-0.46, spotterY, 0.18);
       root.add(spotter);
 
-      const rangeFinder = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.28), mats.parkerizedSteel);
-      rangeFinder.position.set(-0.48, level >= 3 ? 1.52 : 0.72, -0.2);
+      const rfStand = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.56, 6), mats.parkerizedSteel);
+      rfStand.position.set(-0.46, spotterY + 0.28, -0.34);
+      root.add(rfStand);
+      const rangeFinder = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.3), mats.parkerizedSteel);
+      rangeFinder.position.set(-0.46, spotterY + 0.6, -0.36);
       root.add(rangeFinder);
+      const rfLens = new THREE.Mesh(new THREE.CircleGeometry(0.055, 10), mats.opticGlass);
+      rfLens.position.set(-0.46, spotterY + 0.6, -0.52);
+      rfLens.rotation.y = Math.PI;
+      root.add(rfLens);
     }
 
-    turretYaw.position.set(level >= 2 ? 0.16 : 0, level >= 3 ? 1.46 : 0.68, -0.05);
+    turretYaw.position.set(level >= 2 ? 0.18 : 0, level >= 3 ? 1.52 : 0.68, -0.05);
     root.add(turretYaw);
 
     const sniper = buildModernSoldier(mats, 'kneeling', level >= 3);
-    sniper.position.set(0.06, -0.56, 0.42);
+    sniper.position.set(0.06, -0.54, 0.42);
     turretYaw.add(sniper);
 
     const is20mm = level >= 3;
     const rec = new THREE.Mesh(
-      new THREE.BoxGeometry(is20mm ? 0.17 : 0.11, is20mm ? 0.22 : 0.16, is20mm ? 1.08 : 0.88),
+      new THREE.BoxGeometry(is20mm ? 0.19 : 0.11, is20mm ? 0.24 : 0.16, is20mm ? 1.15 : 0.88),
       mats.parkerizedSteel
     );
     rec.castShadow = true;
     recoilGroup.add(rec);
 
-    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.24), mats.gunMetal);
-    mag.position.set(0, -0.18, -0.12);
+    // Recoil hydraulic buffer sleeve & heavy bipod on Lv.3 20mm Anti-Materiel Cannon
+    if (is20mm) {
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.72, 10), mats.eliteArmor);
+      sleeve.rotation.x = Math.PI / 2;
+      sleeve.position.set(0, -0.02, -0.78);
+      recoilGroup.add(sleeve);
+      for (const bx of [-0.18, 0.18]) {
+        const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 6), mats.gunMetal);
+        bp.position.set(bx, -0.22, -0.68);
+        bp.rotation.z = bx < 0 ? 0.32 : -0.32;
+        recoilGroup.add(bp);
+      }
+    }
+
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.26), mats.gunMetal);
+    mag.position.set(is20mm ? 0.14 : 0, is20mm ? -0.04 : -0.18, -0.12);
+    if (is20mm) mag.rotation.z = -0.7; // iconic side-feed 20mm magazine!
     recoilGroup.add(mag);
 
-    const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.034, 0.56, 10), mats.mattePolymer);
+    const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.036, 0.62, 10), mats.mattePolymer);
     scopeTube.rotation.x = Math.PI / 2;
-    scopeTube.position.set(0, is20mm ? 0.19 : 0.14, -0.04);
+    scopeTube.position.set(0, is20mm ? 0.21 : 0.14, -0.04);
     recoilGroup.add(scopeTube);
 
-    const scopeObj = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.042, 0.14, 10), mats.opticGlass);
+    const scopeObj = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.044, 0.16, 10), mats.opticGlass);
     scopeObj.rotation.x = Math.PI / 2;
-    scopeObj.position.set(0, is20mm ? 0.19 : 0.14, -0.32);
+    scopeObj.position.set(0, is20mm ? 0.21 : 0.14, -0.35);
     recoilGroup.add(scopeObj);
 
-    const barrelLen = is20mm ? 1.78 : level === 2 ? 1.4 : 1.18;
+    const barrelLen = is20mm ? 1.88 : level === 2 ? 1.4 : 1.18;
     const barrel = new THREE.Mesh(
-      new THREE.CylinderGeometry(is20mm ? 0.042 : 0.026, is20mm ? 0.052 : 0.034, barrelLen, 10),
+      new THREE.CylinderGeometry(is20mm ? 0.044 : 0.026, is20mm ? 0.056 : 0.034, barrelLen, 10),
       mats.gunMetal
     );
     barrel.rotation.x = Math.PI / 2;
@@ -577,12 +674,11 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
     barrel.castShadow = true;
     recoilGroup.add(barrel);
 
-    // Massive muzzle brake
-    const brake = new THREE.Mesh(new THREE.BoxGeometry(is20mm ? 0.24 : 0.16, is20mm ? 0.12 : 0.08, 0.26), mats.parkerizedSteel);
-    brake.position.set(0, 0.02, -0.5 - barrelLen);
+    // Massive dual-chamber arrowhead muzzle brake
+    const brake = new THREE.Mesh(new THREE.BoxGeometry(is20mm ? 0.28 : 0.16, is20mm ? 0.14 : 0.08, 0.3), mats.parkerizedSteel);
+    brake.position.set(0, 0.02, -0.52 - barrelLen);
     recoilGroup.add(brake);
 
-    // Tactical laser beam at Lv.2+
     if (level >= 2) {
       const laser = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 7.5, 5), mats.laserRed);
       laser.rotation.x = Math.PI / 2;
@@ -591,52 +687,125 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
     }
 
     const mp = new THREE.Object3D();
-    mp.position.set(0, 0.02, -0.7 - barrelLen);
+    mp.position.set(0, 0.02, -0.74 - barrelLen);
     recoilGroup.add(mp);
     muzzlePoints.push(mp);
     turretYaw.add(recoilGroup);
   } else if (unitTypeId === 'm134_minigun') {
-    // Lv.1 Single 6-Barrel Pedestal -> Lv.2 Heavy Shield Twin-Drum -> Lv.3 Twin 12-Barrel CIWS Defense Turret with Radar Dome!
+    // Lv.1 Single 6-Barrel Pedestal -> Lv.2 Heavy Shield Twin-Drum -> Lv.3 Detailed Land-Based C-RAM Phalanx CIWS Twin-12-Barrel Defense Turret!
     const pedBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(level >= 3 ? 0.92 : 0.68, level >= 3 ? 1.12 : 0.9, level >= 3 ? 0.52 : 0.34, 8),
+      new THREE.CylinderGeometry(level >= 3 ? 0.88 : 0.68, level >= 3 ? 1.08 : 0.9, level >= 3 ? 0.44 : 0.34, 8),
       level >= 3 ? mats.heavyArmor : mats.parkerizedSteel
     );
-    pedBase.position.y = level >= 3 ? 0.28 : 0.18;
+    pedBase.position.y = level >= 3 ? 0.24 : 0.18;
     pedBase.castShadow = true;
     root.add(pedBase);
 
-    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.72, 10), mats.natoOlive);
+    // 4 splayed hydraulic leveling outrigger legs + steel foot pads for Lv.3 C-RAM CIWS!
+    if (level >= 3) {
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2 + Math.PI / 4;
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.85), mats.parkerizedSteel);
+        strut.position.set(Math.cos(ang) * 0.98, 0.2, Math.sin(ang) * 0.98);
+        strut.rotation.y = -ang + Math.PI / 2;
+        root.add(strut);
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.1, 8), mats.gunMetal);
+        pad.position.set(Math.cos(ang) * 1.32, 0.06, Math.sin(ang) * 1.32);
+        root.add(pad);
+      }
+      // Bolted front power control cabinet + cooling grille on pedestal
+      const pwrBox = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.34), mats.parkerizedSteel);
+      pwrBox.position.set(0, 0.42, 0.88);
+      root.add(pwrBox);
+    }
+
+    const column = new THREE.Mesh(new THREE.CylinderGeometry(level >= 3 ? 0.44 : 0.24, level >= 3 ? 0.56 : 0.32, 0.66, 12), mats.parkerizedSteel);
     column.position.y = 0.62;
     root.add(column);
 
-    const drumSides = level >= 2 ? [-0.62, 0.62] : [-0.56];
+    // Slewing bearing gear ring at turret base
+    if (level >= 3) {
+      const slewRing = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 0.12, 16), mats.gunMetal);
+      slewRing.position.y = 0.86;
+      root.add(slewRing);
+    }
+
+    const drumSides = level >= 2 ? [-0.66, 0.66] : [-0.56];
     drumSides.forEach((dx) => {
-      const ammoDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.48, 14), mats.natoOlive);
-      ammoDrum.position.set(dx, 0.42, 0.18);
+      const ammoDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.52, 14), mats.natoOlive);
+      ammoDrum.position.set(dx, 0.46, 0.14);
       ammoDrum.castShadow = true;
       root.add(ammoDrum);
+      if (level >= 3) {
+        // Armored brass ammo feed chute rising from drum to turret breech
+        const chute = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.22), mats.brass);
+        chute.position.set(dx * 0.84, 0.82, 0.05);
+        chute.rotation.z = dx > 0 ? 0.28 : -0.28;
+        root.add(chute);
+      }
     });
 
-    turretYaw.position.set(0, level >= 3 ? 1.16 : 1.04, 0);
+    turretYaw.position.set(0, level >= 3 ? 1.18 : 1.04, 0);
     root.add(turretYaw);
 
     if (level >= 3) {
-      // Iconic Phalanx CIWS White/Gray Tracking Radar Dome on top of Twin-Minigun Turret!
-      const housing = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.68, 1.2), mats.eliteArmor);
-      housing.castShadow = true;
-      turretYaw.add(housing);
+      // Sculpted Angular C-RAM Phalanx CIWS Armored Trunnion & Sensor Suite (NO plain square box!)
+      const coreChassis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.62, 1.24), mats.eliteArmor);
+      coreChassis.castShadow = true;
+      turretYaw.add(coreChassis);
 
-      const cTrim = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.09, 0.22), mats.goldAccent);
-      cTrim.position.set(0, 0.28, 0.44);
+      // Sloped side armored trunnion sponsons + heat-sink cooling louvers at rear
+      for (const sx of [-1, 1]) {
+        const sponson = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.96), mats.heavyArmor);
+        sponson.position.set(sx * 0.58, -0.02, -0.05);
+        sponson.castShadow = true;
+        turretYaw.add(sponson);
+
+        const bevel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.55), mats.parkerizedSteel);
+        bevel.position.set(sx * 0.58, 0.28, -0.1);
+        bevel.rotation.z = sx * -0.45;
+        turretYaw.add(bevel);
+      }
+
+      // Rear ribbed cooling radiator + gold elite identification band
+      const rearCooler = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.46, 0.22), mats.mattePolymer);
+      rearCooler.position.set(0, 0, 0.68);
+      turretYaw.add(rearCooler);
+      const cTrim = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.09, 0.22), mats.goldAccent);
+      cTrim.position.set(0, 0.22, 0.46);
       turretYaw.add(cTrim);
 
-      const domeCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.62, 14), mats.ciwsDome);
-      domeCyl.position.set(0, 0.65, 0.08);
+      // Side-mounted FLIR Electro-Optical Tracking Gimbal with glowing cyan lens!
+      const flirArm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.24), mats.parkerizedSteel);
+      flirArm.position.set(0.84, 0.2, -0.25);
+      turretYaw.add(flirArm);
+      const flirBall = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mats.gunMetal);
+      flirBall.position.set(0.92, 0.22, -0.35);
+      turretYaw.add(flirBall);
+      const flirLens = new THREE.Mesh(new THREE.CircleGeometry(0.095, 12), mats.opticGlass);
+      flirLens.position.set(0.92, 0.22, -0.53);
+      flirLens.rotation.y = Math.PI;
+      turretYaw.add(flirLens);
+
+      // Multi-part Iconic Phalanx White Tracking Radome (Stepped steel collar + sensor band + white dome + antenna!)
+      const domeCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.18, 16), mats.parkerizedSteel);
+      domeCollar.position.set(0, 0.38, 0.05);
+      turretYaw.add(domeCollar);
+      const domeCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.68, 16), mats.ciwsDome);
+      domeCyl.position.set(0, 0.78, 0.05);
       domeCyl.castShadow = true;
       turretYaw.add(domeCyl);
-      const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mats.ciwsDome);
-      domeTop.position.set(0, 0.96, 0.08);
+      const domeBand = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.08, 16), mats.goldAccent);
+      domeBand.position.set(0, 0.62, 0.05);
+      turretYaw.add(domeBand);
+      const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mats.ciwsDome);
+      domeTop.position.set(0, 1.12, 0.05);
       turretYaw.add(domeTop);
+
+      // Whip IFF antenna beside radome
+      const iffAnt = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.85, 5), mats.parkerizedSteel);
+      iffAnt.position.set(-0.56, 0.78, 0.42);
+      turretYaw.add(iffAnt);
     } else {
       const shield = new THREE.Mesh(
         new THREE.BoxGeometry(level >= 2 ? 1.12 : 0.86, level >= 2 ? 0.7 : 0.56, 0.07),
@@ -647,19 +816,19 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
       recoilGroup.add(shield);
     }
 
-    const clusterOffsets = level >= 3 ? [-0.36, 0.36] : [0];
-    const barrelLen = level >= 3 ? 1.62 : level === 2 ? 1.46 : 1.28;
+    const clusterOffsets = level >= 3 ? [-0.42, 0.42] : [0];
+    const barrelLen = level >= 3 ? 1.72 : level === 2 ? 1.46 : 1.28;
     const bGeo = new THREE.CylinderGeometry(0.024, 0.024, barrelLen, 6);
 
     clusterOffsets.forEach((cx) => {
-      const motorHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.72, 12), mats.parkerizedSteel);
+      const motorHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.76, 12), mats.parkerizedSteel);
       motorHousing.rotation.x = Math.PI / 2;
       motorHousing.position.set(cx, 0, 0);
       motorHousing.castShadow = true;
       recoilGroup.add(motorHousing);
 
       const sg = new THREE.Group();
-      sg.position.set(cx, 0, -0.36);
+      sg.position.set(cx, 0, -0.38);
       for (let i = 0; i < 6; i++) {
         const ang = (i * Math.PI * 2) / 6;
         const b = new THREE.Mesh(bGeo, mats.gunMetal);
@@ -668,8 +837,8 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
         b.castShadow = true;
         sg.add(b);
       }
-      for (const cz of [-barrelLen * 0.45, -barrelLen * 0.88]) {
-        const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.075, 12), mats.parkerizedSteel);
+      for (const cz of [-barrelLen * 0.35, -barrelLen * 0.68, -barrelLen * 0.94]) {
+        const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.075, 12), mats.parkerizedSteel);
         clamp.rotation.x = Math.PI / 2;
         clamp.position.set(0, 0, cz);
         sg.add(clamp);
@@ -678,7 +847,7 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
       spinGroups.push(sg);
 
       const mp = new THREE.Object3D();
-      mp.position.set(cx, 0, -0.44 - barrelLen);
+      mp.position.set(cx, 0, -0.46 - barrelLen);
       recoilGroup.add(mp);
       muzzlePoints.push(mp);
     });
@@ -1233,21 +1402,39 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
     });
     turretYaw.add(recoilGroup);
   } else if (unitTypeId === 'javelin') {
-    // FGM-148 Javelin Top-Attack ATGM -> Lv.2 Twin-Tube Tripod -> Lv.3 Quad-Tube Armored Anti-Armor Launcher Tower!
-    addSandbagArc(root, mats.sandbag, 0.92, 6, level >= 2 ? 2 : 1);
+    // FGM-148 Javelin Top-Attack ATGM -> Lv.2 Twin-Tube Tripod -> Lv.3 Detailed M-SHORAD / Avenger Quad-Pod Armored Anti-Armor Missile Turret!
+    addSandbagArc(root, mats.sandbag, level >= 3 ? 1.15 : 0.92, 6, level >= 2 ? 2 : 1);
 
     if (level >= 3) {
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.92, 0.75, 8), mats.eliteArmor);
-      ped.position.y = 0.4;
+      // Heavy armored octagonal pedestal with 4 splayed steel stabilizer legs, power generator & spare reload canister!
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.96, 0.62, 8), mats.heavyArmor);
+      ped.position.y = 0.32;
       ped.castShadow = true;
       root.add(ped);
+
+      const slewGear = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.14, 14), mats.parkerizedSteel);
+      slewGear.position.y = 0.68;
+      root.add(slewGear);
+
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2 + Math.PI / 4;
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.76), mats.parkerizedSteel);
+        leg.position.set(Math.cos(ang) * 0.92, 0.18, Math.sin(ang) * 0.92);
+        leg.rotation.y = -ang + Math.PI / 2;
+        root.add(leg);
+      }
+
+      // Rear auxiliary power unit & olive reload ammo chest
+      const genBox = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.44, 0.36), mats.parkerizedSteel);
+      genBox.position.set(0, 0.32, 0.86);
+      root.add(genBox);
     } else {
       const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.28, 0.75, 8), mats.parkerizedSteel);
       stand.position.y = 0.38;
       root.add(stand);
     }
 
-    turretYaw.position.set(0, level >= 3 ? 1.05 : 0.84, 0);
+    turretYaw.position.set(0, level >= 3 ? 1.06 : 0.84, 0);
     root.add(turretYaw);
 
     if (level < 3) {
@@ -1255,57 +1442,132 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
       op.position.set(0.32, -0.78, 0.38);
       turretYaw.add(op);
     } else {
-      const housing = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.52, 0.96), mats.heavyArmor);
-      housing.castShadow = true;
-      turretYaw.add(housing);
-      const clu = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.42), mats.parkerizedSteel);
-      clu.position.set(0, 0.42, -0.25);
-      turretYaw.add(clu);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.1, 12), mats.opticGlass);
-      lens.position.set(0, 0.42, -0.47);
-      lens.rotation.y = Math.PI;
-      turretYaw.add(lens);
+      // Sculpted Angular Unmanned Avenger / M-SHORAD Central Turret Body (beveled glacis + bustle + dual FLIR/Laser CLU gimbal + whip antennas!)
+      const core = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.56, 1.08), mats.eliteArmor);
+      core.castShadow = true;
+      turretYaw.add(core);
+
+      const noseBevel = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.38, 0.42), mats.heavyArmor);
+      noseBevel.position.set(0, -0.04, -0.62);
+      noseBevel.rotation.x = 0.45;
+      turretYaw.add(noseBevel);
+
+      const bustle = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.38, 0.36), mats.parkerizedSteel);
+      bustle.position.set(0, 0.08, 0.68);
+      turretYaw.add(bustle);
+
+      const gTrim = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.08, 0.24), mats.goldAccent);
+      gTrim.position.set(0, 0.29, 0.35);
+      turretYaw.add(gTrim);
+
+      // Elevated Multi-Spectral FLIR + Laser Target Designator Gimbal Mast
+      const cluMast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.32, 8), mats.parkerizedSteel);
+      cluMast.position.set(0, 0.4, -0.18);
+      turretYaw.add(cluMast);
+
+      const cluHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.42), mats.parkerizedSteel);
+      cluHead.position.set(0, 0.62, -0.2);
+      cluHead.castShadow = true;
+      turretYaw.add(cluHead);
+
+      // Dual optical sensors (cyan FLIR + amber laser rangefinder)
+      const lens1 = new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), mats.opticGlass);
+      lens1.position.set(-0.1, 0.62, -0.42);
+      lens1.rotation.y = Math.PI;
+      turretYaw.add(lens1);
+      const lens2 = new THREE.Mesh(new THREE.CircleGeometry(0.065, 10), mats.goldAccent);
+      lens2.position.set(0.12, 0.62, -0.42);
+      lens2.rotation.y = Math.PI;
+      turretYaw.add(lens2);
+
+      // Dual whip comms antennas on turret rear
+      for (const ax of [-0.32, 0.32]) {
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 1.15, 5), mats.parkerizedSteel);
+        ant.position.set(ax, 0.78, 0.62);
+        turretYaw.add(ant);
+      }
+
+      // Articulated steel side mounting arms holding left & right twin-missile armored pods!
+      for (const sx of [-0.58, 0.58]) {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.44, 8), mats.gunMetal);
+        arm.rotation.z = Math.PI / 2;
+        arm.position.set(sx, 0.08, -0.05);
+        turretYaw.add(arm);
+      }
     }
 
     const podWrap = new THREE.Group();
-    podWrap.rotation.x = 0.48; // steep top-attack launch angle!
+    podWrap.rotation.x = 0.48;
     turretYaw.add(podWrap);
 
-    const tubeOffsets =
-      level >= 3
-        ? [
-            [-0.42, 0.24],
-            [0.42, 0.24],
-            [-0.42, -0.14],
-            [0.42, -0.14],
-          ]
-        : level === 2
+    if (level >= 3) {
+      // Twin Flanking Armored 2x1 Missile Pod Housings (4 total recessed Javelin missiles with crimson/gold seeker tips & blast vents!)
+      for (const side of [-1, 1]) {
+        const px = side * 0.74;
+        const podBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.66, 1.56), mats.eliteArmor);
+        podBox.position.set(px, 0.14, -0.1);
+        podBox.castShadow = true;
+        recoilGroup.add(podBox);
+
+        // Reinforced steel frame bands around each missile pod
+        for (const bz of [-0.72, 0.0, 0.56]) {
+          const band = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.7, 0.09), mats.parkerizedSteel);
+          band.position.set(px, 0.14, bz);
+          recoilGroup.add(band);
+        }
+
+        // Rear exhaust blast port
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.54, 0.08), mats.mattePolymer);
+        vent.position.set(px, 0.14, 0.7);
+        recoilGroup.add(vent);
+
+        // 2 stacked recessed Javelin launch tubes + visible seeker warheads inside each armored pod
+        for (const py of [0.3, -0.02]) {
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.22, 10), mats.mattePolymer);
+          tube.rotation.x = Math.PI / 2;
+          tube.position.set(px, py, -0.88);
+          recoilGroup.add(tube);
+
+          const seeker = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 10), mats.brass);
+          seeker.rotation.x = -Math.PI / 2;
+          seeker.position.set(px, py, -0.94);
+          recoilGroup.add(seeker);
+
+          const mp = new THREE.Object3D();
+          mp.position.set(px, py, -1.06);
+          recoilGroup.add(mp);
+          muzzlePoints.push(mp);
+        }
+      }
+    } else {
+      const tubeOffsets =
+        level === 2
           ? [
               [-0.22, 0.08],
               [0.22, 0.08],
             ]
           : [[0, 0.08]];
 
-    tubeOffsets.forEach(([tx, ty]) => {
-      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.48, 12), mats.natoOlive);
-      tube.rotation.x = Math.PI / 2;
-      tube.position.set(tx, ty, -0.15);
-      tube.castShadow = true;
-      recoilGroup.add(tube);
+      tubeOffsets.forEach(([tx, ty]) => {
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.48, 12), mats.natoOlive);
+        tube.rotation.x = Math.PI / 2;
+        tube.position.set(tx, ty, -0.15);
+        tube.castShadow = true;
+        recoilGroup.add(tube);
 
-      // Distinctive Javelin front & rear dark rubber end-caps
-      for (const ez of [-0.9, 0.6]) {
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.14, 12), mats.mattePolymer);
-        cap.rotation.x = Math.PI / 2;
-        cap.position.set(tx, ty, ez);
-        recoilGroup.add(cap);
-      }
+        for (const ez of [-0.9, 0.6]) {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.14, 12), mats.mattePolymer);
+          cap.rotation.x = Math.PI / 2;
+          cap.position.set(tx, ty, ez);
+          recoilGroup.add(cap);
+        }
 
-      const mp = new THREE.Object3D();
-      mp.position.set(tx, ty, -1.0);
-      recoilGroup.add(mp);
-      muzzlePoints.push(mp);
-    });
+        const mp = new THREE.Object3D();
+        mp.position.set(tx, ty, -1.0);
+        recoilGroup.add(mp);
+        muzzlePoints.push(mp);
+      });
+    }
     podWrap.add(recoilGroup);
   } else if (unitTypeId === 'm1a2_tank') {
     // Rebuilt Ultra-Detailed M1A2 Abrams MBT (7-pair road wheels + sprockets + sloped composite hull + headlights + cheek smoke launchers + CROWS RWS + whip antennas + 120mm M256 smoothbore!)
