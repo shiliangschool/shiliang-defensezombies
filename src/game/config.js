@@ -272,7 +272,7 @@ export const UNIT_TYPES = {
     tagColor: '#a855f7',
     cost: 680,
     upgradeCosts: [680, 1080],
-    upgradeTitles: ['M777 牵引榴弹炮', '加固炮位双人重炮', 'M109 履带自行巨炮'],
+    upgradeTitles: ['M777 牵引榴弹炮', '加固炮位双人重炮', 'M777ER 52倍径超远程榴弹炮'],
     footprintRadius: 1.44,
     squadSpacing: 3.25,
     damage: 265,
@@ -284,7 +284,7 @@ export const UNIT_TYPES = {
     projectileSpeed: 46,
     splashRadius: 6.4,
     powerRating: 5,
-    description: '【重装】155mm 远程高爆榴弹炮，大范围粉碎尸群；Lv.3 进化为 M109 履带自行重炮！',
+    description: '【重装】155mm 开放式牵引榴弹炮，Lv.3 进化为 52 倍径加长重管、四联液压驻退与三人精锐炮班的超远程榴弹炮阵地！',
   },
   himars_mlrs: {
     id: 'himars_mlrs',

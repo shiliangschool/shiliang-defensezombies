@@ -853,168 +853,256 @@ export function createUnitModel(unitTypeId, level, textures, options = {}) {
     });
     turretYaw.add(recoilGroup);
   } else if (unitTypeId === 'm777_howitzer') {
-    // Lv.1 Towed M777 -> Lv.2 Armored Gun Shield + Ammo Rack + 2 Crew -> Lv.3 Full M109 Paladin Tracked Self-Propelled Armored Howitzer!
-    if (level >= 3) {
-      // Heavy tracked armored hull
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.74, 2.75), mats.heavyArmor);
-      hull.position.set(0, 0.62, 0.15);
-      hull.castShadow = true;
-      hull.receiveShadow = true;
-      root.add(hull);
+    // Lv.1 Towed M777 -> Lv.2 Shielded M777 -> Lv.3 Ultra-Detailed Open-Carriage M777ER 52-Caliber Heavy Field Howitzer Battery (NO enclosed shell!)
+    const isLv3 = level >= 3;
+    const carMat = isLv3 ? mats.eliteArmor : level === 2 ? mats.heavyArmor : mats.natoOlive;
 
-      for (const sx of [-1.06, 1.06]) {
-        const track = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 2.9), mats.rubberTire);
-        track.position.set(sx, 0.32, 0.15);
-        track.castShadow = true;
-        root.add(track);
-        const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 2.86), mats.natoOlive);
-        skirt.position.set(sx * 1.18, 0.52, 0.15);
-        root.add(skirt);
-      }
-
-      turretYaw.position.set(0, 1.24, 0.25);
-      root.add(turretYaw);
-
-      // Massive Paladin armored turret with crisp ERA reactive armor bricks, gold chevron trim & hatch details
-      const turretBox = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.82, 2.05), mats.eliteArmor);
-      turretBox.castShadow = true;
-      turretYaw.add(turretBox);
-
-      // Reactive armor plates flanking turret sides + top bustle rack for unmistakable silhouette
-      for (const sx of [-0.94, 0.94]) {
-        for (let b = 0; b < 3; b++) {
-          const era = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.48), mats.heavyArmor);
-          era.position.set(sx, 0.04, -0.5 + b * 0.56);
-          turretYaw.add(era);
-        }
-      }
-      const trimStripe = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.1, 0.24), mats.goldAccent);
-      trimStripe.position.set(0, 0.42, 0.72);
-      turretYaw.add(trimStripe);
-
-      const hatch = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.18, 12), mats.gunMetal);
-      hatch.position.set(0.44, 0.48, 0.15);
-      turretYaw.add(hatch);
-
-      const pitchMount = new THREE.Group();
-      pitchMount.position.set(0, 0.08, -0.82);
-      pitchMount.rotation.x = 0.22;
-      turretYaw.add(pitchMount);
-
-      const mantlet = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.5, 0.52), mats.parkerizedSteel);
-      recoilGroup.add(mantlet);
-
-      const barrelLen = 3.65;
-      const mainTube = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, barrelLen, 14), mats.parkerizedSteel);
-      mainTube.rotation.x = Math.PI / 2;
-      mainTube.position.set(0, 0, -barrelLen / 2);
-      mainTube.castShadow = true;
-      recoilGroup.add(mainTube);
-
-      // Bore evacuator (fume extractor) mid-barrel
-      const evac = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.65, 14), mats.gunMetal);
-      evac.rotation.x = Math.PI / 2;
-      evac.position.set(0, 0, -1.65);
-      recoilGroup.add(evac);
-
-      const mBrake = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 0.54), mats.gunMetal);
-      mBrake.position.set(0, 0, -barrelLen - 0.12);
-      mBrake.castShadow = true;
-      recoilGroup.add(mBrake);
-
-      const mp = new THREE.Object3D();
-      mp.position.set(0, 0, -barrelLen - 0.45);
-      recoilGroup.add(mp);
-      muzzlePoints.push(mp);
-      pitchMount.add(recoilGroup);
-    } else {
-      turretYaw.position.set(0, level >= 2 ? 0.08 : 0, 0);
-      root.add(turretYaw);
-
-      const carriageHub = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.38, 0.94), mats.natoOlive);
-      carriageHub.position.set(0, 0.48, 0.15);
-      carriageHub.castShadow = true;
-      turretYaw.add(carriageHub);
-
-      for (const sx of [-1, 1]) {
-        const trail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 1.85), mats.natoOlive);
-        trail.position.set(sx * 0.72, 0.24, 1.02);
-        trail.rotation.y = sx * -0.42;
-        trail.rotation.x = -0.14;
-        trail.castShadow = true;
-        turretYaw.add(trail);
-
-        const spade = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.12), mats.parkerizedSteel);
-        spade.position.set(sx * 1.1, 0.14, 1.82);
-        turretYaw.add(spade);
-
-        const fLeg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1.05), mats.natoOlive);
-        fLeg.position.set(sx * 0.62, 0.2, -0.58);
-        fLeg.rotation.y = sx * 0.44;
-        turretYaw.add(fLeg);
-
-        const wheel = buildMilitaryWheel(mats, 0.44, 0.24);
-        wheel.position.set(sx * 0.88, 0.44, 0.08);
-        turretYaw.add(wheel);
-      }
-
-      const crew1 = buildModernSoldier(mats, 'standing', level >= 2);
-      crew1.position.set(0.96, 0, 0.68);
-      crew1.rotation.y = -0.3;
-      turretYaw.add(crew1);
-
-      if (level === 2) {
-        const crew2 = buildModernSoldier(mats, 'kneeling', false);
-        crew2.position.set(-0.96, 0, 0.62);
-        crew2.rotation.y = 0.35;
-        turretYaw.add(crew2);
-
-        const gunShield = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.88, 0.08), mats.heavyArmor);
-        gunShield.position.set(0, 0.94, -0.38);
-        gunShield.castShadow = true;
-        turretYaw.add(gunShield);
-
-        // Stacked 155mm brass artillery shells
-        for (let s = 0; s < 3; s++) {
-          const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.48, 8), mats.brass);
-          shell.position.set(-1.15 + s * 0.18, 0.24, 0.95);
-          turretYaw.add(shell);
-        }
-      }
-
-      const pitchMount = new THREE.Group();
-      pitchMount.position.set(0, 0.84, 0.05);
-      pitchMount.rotation.x = 0.26;
-      turretYaw.add(pitchMount);
-
-      const breech = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.95), mats.natoOlive);
-      breech.castShadow = true;
-      recoilGroup.add(breech);
-
-      for (const cx of [-0.26, 0.26]) {
-        const hyd = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 1.38, 10), mats.gunMetal);
-        hyd.rotation.x = Math.PI / 2;
-        hyd.position.set(cx, 0.02, -0.68);
-        recoilGroup.add(hyd);
-      }
-
-      const barrelLen = level === 2 ? 3.05 : 2.75;
-      const mainTube = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.14, barrelLen, 12), mats.parkerizedSteel);
-      mainTube.rotation.x = Math.PI / 2;
-      mainTube.position.set(0, 0.04, -0.4 - barrelLen / 2);
-      mainTube.castShadow = true;
-      recoilGroup.add(mainTube);
-
-      const mBrake = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.44), mats.gunMetal);
-      mBrake.position.set(0, 0.04, -0.45 - barrelLen);
-      recoilGroup.add(mBrake);
-
-      const mp = new THREE.Object3D();
-      mp.position.set(0, 0.04, -0.72 - barrelLen);
-      recoilGroup.add(mp);
-      muzzlePoints.push(mp);
-      pitchMount.add(recoilGroup);
+    // Lv.3 Fortified Sandbag Gun-Pit Arc around outer perimeter
+    if (isLv3) {
+      addSandbagArc(root, mats.sandbag, 1.62, 9, 1);
     }
+
+    turretYaw.position.set(0, level >= 2 ? 0.08 : 0, 0);
+    root.add(turretYaw);
+
+    // Central titanium carriage hub + steel ground-firing baseplate
+    const basePlate = new THREE.Mesh(
+      new THREE.CylinderGeometry(isLv3 ? 0.78 : 0.56, isLv3 ? 0.92 : 0.65, 0.14, 8),
+      mats.parkerizedSteel
+    );
+    basePlate.position.set(0, 0.08, 0.12);
+    turretYaw.add(basePlate);
+
+    const carriageHub = new THREE.Mesh(
+      new THREE.BoxGeometry(isLv3 ? 1.18 : 0.98, isLv3 ? 0.44 : 0.38, isLv3 ? 1.08 : 0.94),
+      carMat
+    );
+    carriageHub.position.set(0, 0.52, 0.14);
+    carriageHub.castShadow = true;
+    turretYaw.add(carriageHub);
+
+    // Open 4-Leg Split-Trail Artillery Carriage (Rear heavy trails + serrated earth spades + front hydraulic stabilizers!)
+    for (const sx of [-1, 1]) {
+      const trailLen = isLv3 ? 2.25 : 1.85;
+      const trail = new THREE.Mesh(new THREE.BoxGeometry(isLv3 ? 0.22 : 0.18, isLv3 ? 0.22 : 0.18, trailLen), carMat);
+      trail.position.set(sx * (isLv3 ? 0.84 : 0.72), 0.26, isLv3 ? 1.2 : 1.02);
+      trail.rotation.y = sx * -0.44;
+      trail.rotation.x = -0.14;
+      trail.castShadow = true;
+      turretYaw.add(trail);
+
+      // Heavy steel earth-anchor spade dug into ground at end of each trail
+      const spade = new THREE.Mesh(new THREE.BoxGeometry(isLv3 ? 0.48 : 0.36, isLv3 ? 0.42 : 0.32, 0.15), mats.parkerizedSteel);
+      spade.position.set(sx * (isLv3 ? 1.32 : 1.1), 0.16, isLv3 ? 2.15 : 1.82);
+      spade.rotation.x = 0.25;
+      turretYaw.add(spade);
+
+      // Front hydro-pneumatic stabilizer legs
+      const fLeg = new THREE.Mesh(new THREE.BoxGeometry(isLv3 ? 0.19 : 0.16, isLv3 ? 0.19 : 0.16, isLv3 ? 1.24 : 1.05), carMat);
+      fLeg.position.set(sx * (isLv3 ? 0.72 : 0.62), 0.22, isLv3 ? -0.68 : -0.58);
+      fLeg.rotation.y = sx * 0.44;
+      fLeg.castShadow = true;
+      turretYaw.add(fLeg);
+
+      if (isLv3) {
+        const fFoot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.36), mats.parkerizedSteel);
+        fFoot.position.set(sx * 1.04, 0.06, -1.16);
+        turretYaw.add(fFoot);
+      }
+
+      // Large pneumatic artillery wheels (dual-hub heavy off-road tires on Lv.3!)
+      const wheel = buildMilitaryWheel(mats, isLv3 ? 0.5 : 0.44, isLv3 ? 0.28 : 0.24);
+      wheel.position.set(sx * (isLv3 ? 1.04 : 0.88), isLv3 ? 0.5 : 0.44, 0.08);
+      turretYaw.add(wheel);
+
+      if (isLv3) {
+        // Suspension hydraulic strut + steel wheel mudguard
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.42, 8), mats.gunMetal);
+        strut.position.set(sx * 0.82, 0.62, 0.08);
+        strut.rotation.z = sx * 0.5;
+        turretYaw.add(strut);
+      }
+    }
+
+    // Open Artillery Shield Wings (split angled ballistic plates with central ordnance cutout — NOT an enclosed box!)
+    if (level >= 2) {
+      const wingW = isLv3 ? 0.66 : 0.56;
+      const wingH = isLv3 ? 1.0 : 0.86;
+      for (const sx of [-1, 1]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(wingW, wingH, 0.08), carMat);
+        wing.position.set(sx * (isLv3 ? 0.62 : 0.52), isLv3 ? 0.98 : 0.9, -0.44);
+        wing.rotation.y = sx * -0.22;
+        wing.rotation.x = -0.14;
+        wing.castShadow = true;
+        turretYaw.add(wing);
+
+        if (isLv3) {
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(wingW + 0.03, 0.08, 0.1), mats.goldAccent);
+          trim.position.set(sx * 0.62, 1.4, -0.49);
+          trim.rotation.y = sx * -0.22;
+          turretYaw.add(trim);
+        }
+      }
+    }
+
+    // Exposed Open Gunner Controls: Toothed Elevation Sector Arcs + Handwheel + Panoramic Dial Sight (Lv.3)
+    if (isLv3) {
+      for (const sx of [-0.46, 0.46]) {
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.045, 6, 12, Math.PI * 0.65), mats.brass);
+        arc.rotation.y = Math.PI / 2;
+        arc.position.set(sx, 0.82, 0.05);
+        turretYaw.add(arc);
+      }
+      // Gunner's panoramic optical dial sight on left + crank handwheel
+      const sightPost = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.52, 8), mats.parkerizedSteel);
+      sightPost.position.set(-0.58, 1.14, 0.02);
+      turretYaw.add(sightPost);
+      const sightHead = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.22), mats.gunMetal);
+      sightHead.position.set(-0.58, 1.44, -0.02);
+      turretYaw.add(sightHead);
+      const sightLens = new THREE.Mesh(new THREE.CircleGeometry(0.055, 10), mats.opticGlass);
+      sightLens.position.set(-0.58, 1.44, -0.14);
+      sightLens.rotation.y = Math.PI;
+      turretYaw.add(sightLens);
+
+      const handwheel = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 6, 12), mats.parkerizedSteel);
+      handwheel.rotation.y = Math.PI / 2;
+      handwheel.position.set(-0.58, 0.84, 0.28);
+      turretYaw.add(handwheel);
+
+      // Digital fire-control radar/telemetry tablet box on right trunnion
+      const fcsBox = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.16), mats.parkerizedSteel);
+      fcsBox.position.set(0.58, 1.06, 0.08);
+      turretYaw.add(fcsBox);
+      const fcsScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16), mats.opticGlass);
+      fcsScreen.position.set(0.58, 1.06, 0.17);
+      turretYaw.add(fcsScreen);
+    }
+
+    // Artillery Crew & Stacked Gleaming Brass 155mm Shells + Propellant Canisters
+    const crew1 = buildModernSoldier(mats, 'standing', level >= 2);
+    crew1.position.set(isLv3 ? 1.06 : 0.96, 0, 0.72);
+    crew1.rotation.y = -0.32;
+    turretYaw.add(crew1);
+
+    if (level >= 2) {
+      const crew2 = buildModernSoldier(mats, 'kneeling', isLv3);
+      crew2.position.set(isLv3 ? -1.04 : -0.96, 0, 0.64);
+      crew2.rotation.y = 0.38;
+      turretYaw.add(crew2);
+
+      // Ammo pallet & gleaming 155mm brass artillery rounds (2x3 rack at Lv.3!)
+      const pallet = new THREE.Mesh(new THREE.BoxGeometry(isLv3 ? 0.72 : 0.56, 0.08, isLv3 ? 0.54 : 0.34), mats.parkerizedSteel);
+      pallet.position.set(-1.18, 0.04, 1.12);
+      turretYaw.add(pallet);
+
+      const shellCols = isLv3 ? 4 : 3;
+      const shellRows = isLv3 ? 2 : 1;
+      for (let sr = 0; sr < shellRows; sr++) {
+        for (let sc = 0; sc < shellCols; sc++) {
+          const sx = -1.42 + sc * 0.16;
+          const sz = 1.02 + sr * 0.18;
+          const shellBody = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.44, 8), mats.brass);
+          shellBody.position.set(sx, 0.3, sz);
+          turretYaw.add(shellBody);
+          const shellTip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16, 8), mats.parkerizedSteel);
+          shellTip.position.set(sx, 0.58, sz);
+          turretYaw.add(shellTip);
+        }
+      }
+    }
+    if (isLv3) {
+      // Third crew member (artillery battery commander standing behind trails with comms pack)
+      const crew3 = buildModernSoldier(mats, 'standing', true);
+      crew3.position.set(0.28, 0, 1.48);
+      crew3.rotation.y = -0.12;
+      turretYaw.add(crew3);
+    }
+
+    // Elevated Open 155mm Ordnance Assembly (Exposed Breech, Hydraulic Rammer, Quad Recuperators, Long 52-Caliber Barrel & Slotted Muzzle Brake!)
+    const pitchMount = new THREE.Group();
+    pitchMount.position.set(0, isLv3 ? 0.94 : 0.84, 0.05);
+    pitchMount.rotation.x = isLv3 ? 0.29 : 0.26;
+    turretYaw.add(pitchMount);
+
+    // Exposed heavy steel breechblock + rear loading tray
+    const breech = new THREE.Mesh(new THREE.BoxGeometry(isLv3 ? 0.56 : 0.46, isLv3 ? 0.5 : 0.42, isLv3 ? 1.12 : 0.95), carMat);
+    breech.castShadow = true;
+    recoilGroup.add(breech);
+
+    if (isLv3) {
+      const breechRing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.24, 10), mats.parkerizedSteel);
+      breechRing.rotation.x = Math.PI / 2;
+      breechRing.position.set(0, 0.04, 0.62);
+      recoilGroup.add(breechRing);
+
+      const loadTray = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.62), mats.gunMetal);
+      loadTray.position.set(0, -0.14, 0.85);
+      recoilGroup.add(loadTray);
+    }
+
+    // Dual (or Quad on Lv.3!) hydro-pneumatic recoil & recuperator cylinders flanking barrel
+    const hydOffsets = isLv3
+      ? [
+          [-0.3, 0.14],
+          [0.3, 0.14],
+          [-0.26, -0.1],
+          [0.26, -0.1],
+        ]
+      : [
+          [-0.26, 0.02],
+          [0.26, 0.02],
+        ];
+    hydOffsets.forEach(([hx, hy]) => {
+      const hyd = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.085, isLv3 ? 1.72 : 1.38, 10), mats.gunMetal);
+      hyd.rotation.x = Math.PI / 2;
+      hyd.position.set(hx, hy, isLv3 ? -0.82 : -0.68);
+      hyd.castShadow = true;
+      recoilGroup.add(hyd);
+    });
+
+    // Long 155mm stepped rifled steel ordnance barrel (52-caliber extra-long tube at Lv.3!)
+    const barrelLen = isLv3 ? 3.85 : level === 2 ? 3.05 : 2.75;
+    const mainTube = new THREE.Mesh(
+      new THREE.CylinderGeometry(isLv3 ? 0.105 : 0.095, isLv3 ? 0.165 : 0.14, barrelLen, 14),
+      mats.parkerizedSteel
+    );
+    mainTube.rotation.x = Math.PI / 2;
+    mainTube.position.set(0, 0.04, -0.4 - barrelLen / 2);
+    mainTube.castShadow = true;
+    recoilGroup.add(mainTube);
+
+    if (isLv3) {
+      // Mid-barrel thermal jacket collar + fume evacuator + muzzle reference sensor
+      const evac = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.62, 14), carMat);
+      evac.rotation.x = Math.PI / 2;
+      evac.position.set(0, 0.04, -2.05);
+      recoilGroup.add(evac);
+    }
+
+    // Heavy slotted multi-baffle artillery muzzle brake (twin-stage triple-baffle brake at Lv.3!)
+    const mBrake = new THREE.Mesh(
+      new THREE.BoxGeometry(isLv3 ? 0.44 : 0.32, isLv3 ? 0.28 : 0.22, isLv3 ? 0.62 : 0.44),
+      mats.gunMetal
+    );
+    mBrake.position.set(0, 0.04, -0.48 - barrelLen);
+    mBrake.castShadow = true;
+    recoilGroup.add(mBrake);
+
+    if (isLv3) {
+      // Visible dark side blast vents cut across muzzle brake
+      for (const vz of [-0.34, -0.58]) {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.15, 0.09), mats.mattePolymer);
+        vent.position.set(0, 0.04, vz - barrelLen);
+        recoilGroup.add(vent);
+      }
+    }
+
+    const mp = new THREE.Object3D();
+    mp.position.set(0, 0.04, -0.84 - barrelLen);
+    recoilGroup.add(mp);
+    muzzlePoints.push(mp);
+    pitchMount.add(recoilGroup);
   } else if (unitTypeId === 'himars_mlrs') {
     // Lv.1 6x6 HIMARS -> Lv.2 Armored 8-Tube -> Lv.3 8x8 12-Tube Heavy Missile Carrier (Ultra-Detailed Military Truck!)
     const truckColor = level >= 3 ? mats.eliteArmor : level === 2 ? mats.heavyArmor : mats.desertTan;
