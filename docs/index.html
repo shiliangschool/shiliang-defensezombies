@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>防线：末日守望 | 现代军事 3D 塔防</title>
+    <script type="module" crossorigin src="./assets/index-DQwuZI3i.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-613WVvDG.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport"></div>
+      <div id="floating-layer"></div>
+      <div id="toast-container"></div>
+
+      <!-- Top Telemetry HUD Bar -->
+      <header class="hud-top">
+        <div class="hud-group vitals-group">
+          <div class="vital-block">
+            <div class="vital-head">
+              <span class="vital-label hp-label">防线血条</span>
+              <span class="vital-num" id="hp-text">1400/1400</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill hp-fill" id="hp-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="vital-block">
+            <div class="vital-head">
+              <span class="vital-label energy-label">战术蓝条</span>
+              <span class="vital-num" id="energy-text">65/100</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill energy-fill" id="energy-fill" style="width: 65%"></div>
+            </div>
+          </div>
+
+          <div class="vital-block xp-block">
+            <div class="vital-head">
+              <span class="vital-label xp-label" id="rank-title">Lv.1 列兵指挥官</span>
+              <span class="vital-sub" id="rank-bonus">+0% 伤</span>
+            </div>
+            <div class="bar-track bar-thin">
+              <div class="bar-fill xp-fill" id="xp-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group wave-center">
+          <div class="wave-badge">
+            <div class="wave-title" id="wave-val">第 1/15 波</div>
+            <div class="wave-sub" id="wave-status">整备 6s</div>
+          </div>
+          <button class="btn-call-wave hidden" id="btn-call-wave">⚡ 提前迎敌</button>
+        </div>
+
+        <div class="hud-group economy-group">
+          <div class="metric-pill gold-pill">
+            <span class="metric-label">金币</span>
+            <strong class="metric-value" id="gold-val">520</strong>
+          </div>
+          <div class="metric-pill score-pill">
+            <span class="metric-label">积分</span>
+            <strong class="metric-value" id="score-val">0</strong>
+          </div>
+          <div class="ctrl-btns">
+            <button class="ctrl-btn" id="btn-speed" title="倍速">1x</button>
+            <button class="ctrl-btn" id="btn-pause" title="暂停/继续 (Space)">⏸</button>
+            <button class="ctrl-btn" id="btn-mute" title="开关音效">🔊</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active Buffs & Boss Health Bar -->
+      <div class="center-overlays">
+        <div id="buff-badges" class="buff-badges"></div>
+        <div id="boss-banner" class="boss-banner hidden">
+          <div class="boss-header">
+            <span class="boss-tag">⚠ BOSS</span>
+            <span id="boss-name">末日暴君</span>
+            <span id="boss-hp-text">2600 / 2600</span>
+          </div>
+          <div class="boss-track">
+            <div class="boss-fill" id="boss-hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div id="placement-hint" class="placement-hint hidden"></div>
+      </div>
+
+      <!-- Right Tactical Sidebar -->
+      <aside class="hud-right">
+        <div id="side-inspector" class="side-panel hidden"></div>
+
+        <div id="side-armory" class="side-panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">战区军械库</div>
+              <div class="panel-sub" id="slot-counter">阵地兵力 0/42</div>
+            </div>
+            <span class="status-dot"></span>
+          </div>
+          <div class="armory-list" id="armory-list"></div>
+
+          <div class="intel-section">
+            <div class="intel-title">📡 下波敌情</div>
+            <div class="intel-list" id="intel-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Command Dock: Tactical Skills + Single/Squad Mode + Authentic Weapon Cards -->
+      <footer class="hud-bottom">
+        <div class="dock-section skills-section">
+          <div class="dock-label">战术支援 (Q/W/E)</div>
+          <div class="skill-deck" id="skill-deck"></div>
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <div class="dock-section cards-section">
+          <div class="dock-header-row">
+            <div class="dock-label">10 大制式武器（品质阶梯定价 · 1-9/0 选武器 → 前景自由摆放）</div>
+            <div class="mode-switch" title="切换单件摆放或 3 单位编组阵型摆放 (快捷键 G)">
+              <button class="mode-btn active" id="btn-mode-single">单件 ×1</button>
+              <button class="mode-btn" id="btn-mode-squad">编组 ×3 <span class="mode-disc">92折</span></button>
+            </div>
+          </div>
+          <div class="card-deck" id="card-deck"></div>
+        </div>
+      </footer>
+
+      <!-- Start Mission Briefing Modal -->
+      <div class="modal-backdrop" id="start-modal">
+        <div class="modal-card start-card">
+          <div class="modal-eyebrow">OPERATION AEGIS LINE · 现代写实 3D 塔防</div>
+          <h1 class="modal-title">防线：末日守望</h1>
+          <p class="modal-desc">
+            你驻守在高速公路最后一道前沿阵地。在前方自由布防区任意摆放 10 大品质分级现代制式武器——从 M4A1 步兵、M1014 霰弹、M2HB 重机枪、M2 喷火堡、M82 巴雷特、M134 加特林，到标枪攻顶导弹、M777 榴弹炮、HIMARS 火箭炮与 M1A2 主战坦克！大招冷却 130 秒，请合理排兵布阵、持续升级守住尸潮！
+          </p>
+          <div class="briefing-grid">
+            <div class="brief-item">
+              <strong>真实制式现代武器</strong>
+              <span>6 大现役枪炮模型，带旋转加特林枪管、弹壳抛壳与炮口硝烟</span>
+            </div>
+            <div class="brief-item">
+              <strong>自由摆放 · 单件/编组</strong>
+              <span>取消死板格子，前景布防区任意坐标摆放，按 G 切换 ×1 单件 / ×3 编组</span>
+            </div>
+            <div class="brief-item">
+              <strong>随时移位与火力升级</strong>
+              <span>点击已部署单位可 Lv.1→Lv.3 进化、免费自由移位 [M] 或拆除</span>
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-start">进入战区 · 开始部署</button>
+        </div>
+      </div>
+
+      <!-- Victory / Defeat Modal -->
+      <div class="modal-backdrop hidden" id="end-modal">
+        <div class="modal-card">
+          <div class="modal-eyebrow">BATTLE REPORT · 战报结算</div>
+          <h2 class="modal-title" id="end-title">防线失守</h2>
+          <p class="modal-desc" id="end-sub"></p>
+          <div class="end-stats" id="end-stats"></div>
+          <div class="modal-actions">
+            <button class="btn-primary hidden" id="btn-continue-endless">继续无尽挑战</button>
+            <button class="btn-secondary" id="btn-restart">重新部署防线</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
