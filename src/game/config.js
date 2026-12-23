@@ -5,7 +5,8 @@ export const BATTLEFIELD_BOUNDS = {
   deployMinZ: 8.2,
   deployMaxZ: 19.6,
   barricadeZ: 7.0,
-  spawnZ: -74,
+  spawnZ: -68,
+  engageMinZ: -58, // Turrets engage once zombies surge clearly into the visible highway screen!
   laneHalfWidth: 11.6,
   maxTotalUnits: 42,
 };
@@ -520,9 +521,15 @@ export function generateWaveConfig(waveNum) {
   const hpMult =
     1 +
     (waveNum - 1) * 0.28 +
-    Math.max(0, waveNum - 4) * 0.22 +
-    Math.max(0, waveNum - 9) * 0.34;
-  const speedMult = 1 + Math.min(0.4, (waveNum - 1) * 0.024);
+    Math.max(0, waveNum - 4) * 0.24 +
+    Math.max(0, waveNum - 8) * 0.38;
+
+  // High-wave speed surge: smooth early waves, then dramatic speed acceleration from Wave 6+ and especially Wave 10+!
+  const baseSpeed = 1 + (waveNum - 1) * 0.04;
+  const midSurge = Math.max(0, waveNum - 5) * 0.065;
+  const highSurge = Math.max(0, waveNum - 9) * 0.11;
+  const speedMult = Math.min(2.85, +(baseSpeed + midSurge + highSurge).toFixed(2));
+
   const groups = [];
 
   if (waveNum === 1) {
@@ -548,26 +555,46 @@ export function generateWaveConfig(waveNum) {
     groups.push({ type: 'juggernaut', count: 3, interval: 2.8, delay: 7.5 });
   } else {
     const isBoss = waveNum % 5 === 0;
-    const shamblerCount = Math.floor(42 + waveNum * 8.5);
-    const crawlerCount = Math.floor(26 + waveNum * 5.6);
-    const runnerCount = Math.floor(24 + waveNum * 5.8);
-    const hazmatCount = Math.floor(12 + waveNum * 3.2);
-    const bloaterCount = Math.floor(10 + waveNum * 2.5);
-    const bruteCount = Math.floor(8 + waveNum * 2.4);
-    const juggCount = Math.floor(3 + Math.max(0, waveNum - 4) * 1.4);
+    // Extra exponential swarm density boost starting at Wave 8+ so late-game highways stay packed!
+    const lateWaveMult = 1 + Math.max(0, waveNum - 7) * 0.16;
 
-    groups.push({ type: 'crawler', count: crawlerCount, interval: Math.max(0.11, 0.28 - waveNum * 0.01), delay: 0.15 });
-    groups.push({ type: 'shambler', count: shamblerCount, interval: Math.max(0.1, 0.26 - waveNum * 0.01), delay: 0.4 });
-    groups.push({ type: 'runner', count: runnerCount, interval: Math.max(0.12, 0.3 - waveNum * 0.01), delay: 1.5 });
-    groups.push({ type: 'hazmat', count: hazmatCount, interval: Math.max(0.26, 0.6 - waveNum * 0.02), delay: 2.2 });
-    groups.push({ type: 'bloater', count: bloaterCount, interval: Math.max(0.32, 0.78 - waveNum * 0.025), delay: 3.0 });
-    groups.push({ type: 'brute', count: bruteCount, interval: Math.max(0.42, 0.95 - waveNum * 0.03), delay: 3.6 });
-    groups.push({ type: 'juggernaut', count: juggCount, interval: Math.max(0.95, 2.0 - waveNum * 0.06), delay: 5.5 });
+    const shamblerCount = Math.floor((44 + waveNum * 10.5) * lateWaveMult);
+    const crawlerCount = Math.floor((28 + waveNum * 7.2) * lateWaveMult);
+    const runnerCount = Math.floor((28 + waveNum * 8.0) * lateWaveMult);
+    const hazmatCount = Math.floor((14 + waveNum * 3.8) * lateWaveMult);
+    const bloaterCount = Math.floor((11 + waveNum * 3.0) * lateWaveMult);
+    const bruteCount = Math.floor((9 + waveNum * 2.9) * lateWaveMult);
+    const juggCount = Math.floor((3 + Math.max(0, waveNum - 4) * 1.65) * (1 + Math.max(0, waveNum - 9) * 0.12));
 
-    // Fewer bosses per wave, each with massive boss-raid HP!
+    // Ultra-fast overlapping multi-lane intervals at Wave 10+ so hordes overwhelm killzones visibly!
+    const fastGap = Math.max(0.045, 0.22 - waveNum * 0.013);
+    groups.push({ type: 'runner', count: runnerCount, interval: fastGap, delay: 0.15 });
+    groups.push({ type: 'crawler', count: crawlerCount, interval: fastGap, delay: 0.25 });
+    groups.push({ type: 'shambler', count: shamblerCount, interval: Math.max(0.04, 0.2 - waveNum * 0.012), delay: 0.35 });
+    groups.push({ type: 'hazmat', count: hazmatCount, interval: Math.max(0.14, 0.48 - waveNum * 0.025), delay: 1.2 });
+    groups.push({ type: 'bloater', count: bloaterCount, interval: Math.max(0.18, 0.62 - waveNum * 0.03), delay: 1.8 });
+    groups.push({ type: 'brute', count: bruteCount, interval: Math.max(0.22, 0.78 - waveNum * 0.038), delay: 2.2 });
+    groups.push({ type: 'juggernaut', count: juggCount, interval: Math.max(0.55, 1.65 - waveNum * 0.07), delay: 3.5 });
+
+    // Wave 9+ Vanguard Blitz: an instant second high-speed runner & crawler wave mid-round!
+    if (waveNum >= 9) {
+      groups.push({
+        type: 'runner',
+        count: Math.floor(25 + (waveNum - 8) * 10),
+        interval: 0.06,
+        delay: 6.5,
+      });
+      groups.push({
+        type: 'crawler',
+        count: Math.floor(22 + (waveNum - 8) * 9),
+        interval: 0.065,
+        delay: 7.5,
+      });
+    }
+
     if (isBoss) {
       const bossCount = waveNum >= 15 ? 2 : 1;
-      groups.push({ type: 'tyrant', count: bossCount, interval: 8.0, delay: 7.5 });
+      groups.push({ type: 'tyrant', count: bossCount, interval: 8.0, delay: 5.5 });
     }
   }
 

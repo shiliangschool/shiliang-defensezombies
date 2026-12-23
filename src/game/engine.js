@@ -985,9 +985,12 @@ export class GameEngine {
     let best = null;
     let bestScore = -Infinity;
     const rangeSq = range * range;
+    const minVisibleZ = BATTLEFIELD_BOUNDS.engageMinZ ?? -58;
 
     for (const e of this.enemies) {
       if (e.dead) continue;
+      // Never lock onto & kill enemies off-screen before they visibly surge onto the highway!
+      if (e.position.z < minVisibleZ) continue;
       const dx = e.position.x - unit.position.x;
       const dz = e.position.z - unit.position.z;
       const distSq = dx * dx + dz * dz;
@@ -1443,9 +1446,11 @@ export class GameEngine {
       if (e.slowTimer > 0) speedFactor *= e.slowFactor;
       if (e.empTimer > 0) speedFactor *= 0.35;
 
+      // High-wave sprint entry: zombies sprint rapidly from spawn until clearly on screen, then charge at wave speed!
       const stopZ = BATTLEFIELD_BOUNDS.barricadeZ - 0.9 - e.radius * 0.5;
       if (e.position.z < stopZ) {
-        e.position.z += e.speed * speedFactor * dt;
+        const entryBoost = e.position.z < (BATTLEFIELD_BOUNDS.engageMinZ ?? -58) ? 1.55 : 1.0;
+        e.position.z += e.speed * speedFactor * entryBoost * dt;
         e.position.x += Math.sin(this.elapsed * 1.4 + e.walkPhase) * 0.38 * dt;
         e.position.x = THREE.MathUtils.clamp(e.position.x, -BATTLEFIELD_BOUNDS.laneHalfWidth, BATTLEFIELD_BOUNDS.laneHalfWidth);
 
